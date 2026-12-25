@@ -7,7 +7,7 @@
 */
 
 CFBundleDisplayName = "DanXi";
-NSLocationWhenInUseUsageDescription = "おおよその位置情報から現在のキャンパスを判定します。";
+NSLocationWhenInUseUsageDescription = "今いるキャンパスを自動で判定するため、おおよその位置情報を使用します。";
 NSLocationAlwaysUsageDescription = "おおよその位置情報から現在のキャンパスを判定します。";
 NSPhotoLibraryUsageDescription = "To upload images to Forum";
 NSCameraUsageDescription = "To upload images to Forum";
