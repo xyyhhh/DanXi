@@ -7,8 +7,7 @@
 */
 
 CFBundleDisplayName = "旦夕";
-NSLocationWhenInUseUsageDescription = "为平安复旦打卡提供位置信息";
-NSLocationAlwaysUsageDescription = "为平安复旦打卡提供位置信息";
+NSLocationWhenInUseUsageDescription = "使用大致位置在本机识别当前校区，方便查询校车班次。不会保存或上传坐标。";
 NSPhotoLibraryUsageDescription = "为上传图片至Forum";
 NSCameraUsageDescription = "为上传图片至Forum";
 NSCalendarsUsageDescription = "为向系统日历中添加课程表和考试日程";

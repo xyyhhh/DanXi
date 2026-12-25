@@ -7,8 +7,7 @@
 */
 
 CFBundleDisplayName = "DanXi";
-NSLocationWhenInUseUsageDescription = "To provide location information for Safety Fudan check-in";
-NSLocationAlwaysUsageDescription = "To provide location information for Safety Fudan check-in";
+NSLocationWhenInUseUsageDescription = "Your approximate location is used on this device to identify your campus for shuttle schedules. Coordinates are never saved or uploaded.";
 NSPhotoLibraryUsageDescription = "To upload images to Forum";
 NSCameraUsageDescription = "To upload images to Forum";
 NSCalendarsUsageDescription = "To save events to your calendar";

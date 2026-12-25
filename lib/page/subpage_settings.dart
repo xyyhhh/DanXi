@@ -29,6 +29,7 @@ import 'package:dan_xi/provider/settings_provider.dart';
 import 'package:dan_xi/provider/state_provider.dart';
 import 'package:dan_xi/repository/forum/forum_repository.dart';
 import 'package:dan_xi/util/browser_util.dart';
+import 'package:dan_xi/util/campus_location.dart';
 import 'package:dan_xi/util/flutter_app.dart';
 import 'package:dan_xi/util/forum/clean_mode_filter.dart';
 import 'package:dan_xi/util/io/cache_manager_with_webvpn.dart';
@@ -155,6 +156,8 @@ class SettingsPageState extends State<SettingsPage> {
         "https://api.flutter.dev/flutter/flutter_test/flutter_test-library.html"),
     LicenseItem("gallery_saver", LICENSE_APACHE_2_0,
         "https://github.com/CarnegieTechnologies/gallery_saver"),
+    LicenseItem("geolocator", LICENSE_MIT,
+        "https://github.com/Baseflow/flutter-geolocator"),
     LicenseItem("xiao_mi_push_plugin", LICENSE_APACHE_2_0,
         "https://github.com/w568w/FlutterXiaoMiPushPlugin"),
     LicenseItem("http", LICENSE_BSD, "https://github.com/dart-lang/http"),
@@ -247,12 +250,41 @@ class SettingsPageState extends State<SettingsPage> {
     }
   }
 
+  bool _requestingLocationPermission = false;
+
+  Future<void> _setAutoDetectCampus(bool enabled) async {
+    HapticFeedbackUtil.selection();
+    final settings = context.read<SettingsProvider>();
+    if (!enabled) {
+      settings.autoDetectCampus = false;
+      return;
+    }
+
+    setState(() => _requestingLocationPermission = true);
+    final granted = await CampusLocation.hasPermission(request: true);
+    if (!mounted) return;
+    setState(() => _requestingLocationPermission = false);
+    if (!granted) {
+      await Noticing.showNotice(
+          context, S.of(context).campus_location_permission_denied);
+      return;
+    }
+
+    settings.autoDetectCampus = true;
+    await settings.refreshCampus();
+    if (mounted &&
+        settings.autoDetectCampus &&
+        settings.detectedCampus == null &&
+        ModalRoute.of(context)?.isCurrent == true) {
+      await Noticing.showNotice(context, S.of(context).campus_detection_failed);
+    }
+  }
+
   List<Widget> _buildCampusAreaList(BuildContext menuContext) {
     List<Widget> list = [];
     onTapListener(Campus campus) {
-      SettingsProvider.getInstance().campus = campus;
+      context.read<SettingsProvider>().campus = campus;
       dashboardPageKey.currentState?.triggerRebuildFeatures();
-      setState(() {});
     }
 
     for (var value in Constant.CAMPUS_VALUES) {
@@ -476,8 +508,8 @@ class SettingsPageState extends State<SettingsPage> {
                             leading: PlatformX.isMaterial(context)
                                 ? const Icon(Icons.location_on)
                                 : const Icon(CupertinoIcons.location_fill),
-                            subtitle: Text(SettingsProvider.getInstance()
-                                .campus
+                            subtitle: Text(context
+                                .select<SettingsProvider, Campus>((s) => s.campus)
                                 .displayTitle(context)),
                             onTap: () {
                               HapticFeedbackUtil.light();
@@ -492,6 +524,20 @@ class SettingsPageState extends State<SettingsPage> {
                                                     Navigator.of(sheetContext).pop())));
                               },
                           ),
+                          if (PlatformX.isMobile)
+                            SwitchListTile.adaptive(
+                              title: Text(S.of(context).auto_detect_campus),
+                              subtitle: Text(
+                                  S.of(context).auto_detect_campus_description),
+                              secondary: PlatformX.isMaterial(context)
+                                  ? const Icon(Icons.my_location)
+                                  : const Icon(CupertinoIcons.location),
+                              value: context.select<SettingsProvider, bool>(
+                                  (s) => s.autoDetectCampus),
+                              onChanged: _requestingLocationPermission
+                                  ? null
+                                  : _setAutoDetectCampus,
+                            ),
                         ]),
                       ),
                       // Accessibility

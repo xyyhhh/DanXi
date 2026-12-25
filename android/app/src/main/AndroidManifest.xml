@@ -3,6 +3,8 @@
 
     <!-- Access to the Internet -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Optional, foreground-only campus detection -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Keep the screen on when showing QR code -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- Write images, ics files -->

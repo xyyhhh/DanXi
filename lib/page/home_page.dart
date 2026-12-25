@@ -355,6 +355,9 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
     super.didChangeAppLifecycleState(state);
     switch (state) {
       case AppLifecycleState.resumed:
+        if (PlatformX.isMobile) {
+          unawaited(context.read<SettingsProvider>().refreshCampus());
+        }
         // After the app returns from the background,
         // refresh the homepage if it hasn't been refreshed for 30 minutes
         // to keep the data up-to-date.
@@ -587,8 +590,9 @@ class HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
     // Load the latest version, announcement & the start date of the following term.
     _loadDataFromGithubRepo();
-    // Configure shortcut listeners on Android & iOS.
     if (PlatformX.isMobile) {
+      unawaited(context.read<SettingsProvider>().refreshCampus());
+      // Configure shortcut listeners on Android & iOS.
       quickActions.initialize((shortcutType) {
         if (shortcutType == 'action_qr_code' &&
             StateProvider.personInfo.value != null) {

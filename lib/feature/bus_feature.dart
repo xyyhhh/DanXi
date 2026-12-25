@@ -27,6 +27,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 class BusFeature extends Feature {
   /// The bus schedules retrieved.
@@ -84,8 +85,8 @@ class BusFeature extends Feature {
   @override
   Widget? get customSubtitle {
     if (status is ConnectionDone && _busList != null) {
-      return buildSubtitle(
-          nextBusForCampus(SettingsProvider.getInstance().campus));
+      final campus = context!.select<SettingsProvider, Campus>((s) => s.campus);
+      return buildSubtitle(nextBusForCampus(campus));
     }
     return null;
   }

@@ -29,6 +29,7 @@ import 'package:dan_xi/model/forum/jwt.dart';
 import 'package:dan_xi/model/forum/tag.dart';
 import 'package:dan_xi/model/time_table.dart';
 import 'package:dan_xi/page/forum/hole_editor.dart';
+import 'package:dan_xi/util/campus_location.dart';
 import 'package:dan_xi/util/io/user_agent_interceptor.dart';
 import 'package:dan_xi/util/shared_preferences.dart';
 import 'package:dan_xi/util/platform_universal.dart';
@@ -46,6 +47,9 @@ class SettingsProvider with ChangeNotifier {
   bool supportsDynamicColor = false;
 
   static const String KEY_PREFERRED_CAMPUS = "campus";
+  static const String KEY_AUTO_DETECT_CAMPUS = "auto_detect_campus";
+  static const String KEY_DETECTED_CAMPUS = "detected_campus";
+  static const String KEY_LAST_CAMPUS_CHECK = "last_campus_check";
 
   //static const String KEY_AUTOTICK_LAST_CANCEL_DATE =
   //    "autotick_last_cancel_date";
@@ -436,20 +440,62 @@ class SettingsProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  Campus get campus {
-    if (preferences!.containsKey(KEY_PREFERRED_CAMPUS)) {
-      String? value = preferences!.getString(KEY_PREFERRED_CAMPUS);
-      return Constant.CAMPUS_VALUES
-          .firstWhere((element) => element.toString() == value, orElse: () {
-        campus = Campus.HANDAN_CAMPUS;
-        return Campus.HANDAN_CAMPUS;
-      });
-    }
-    return Campus.HANDAN_CAMPUS;
+  bool get autoDetectCampus =>
+      preferences!.getBool(KEY_AUTO_DETECT_CAMPUS) ?? false;
+
+  set autoDetectCampus(bool value) {
+    preferences!.setBool(KEY_AUTO_DETECT_CAMPUS, value);
+    notifyListeners();
   }
 
+  Campus? _readCampus(String key) {
+    final value = preferences!.getString(key);
+    return Constant.CAMPUS_VALUES
+        .where((campus) => campus.toString() == value)
+        .firstOrNull;
+  }
+
+  Campus? get detectedCampus =>
+      autoDetectCampus ? _readCampus(KEY_DETECTED_CAMPUS) : null;
+
+  Campus get campus =>
+      detectedCampus ?? _readCampus(KEY_PREFERRED_CAMPUS) ?? Campus.HANDAN_CAMPUS;
+
   set campus(Campus campus) {
+    if (autoDetectCampus) preferences!.setBool(KEY_AUTO_DETECT_CAMPUS, false);
     preferences!.setString(KEY_PREFERRED_CAMPUS, campus.toString());
+    notifyListeners();
+  }
+
+  Future<void>? _campusCheck;
+
+  /// The permission dialog can itself trigger a resume while enabling detection.
+  Future<void> refreshCampus() =>
+      _campusCheck ??= _refreshCampus().whenComplete(() {
+        _campusCheck = null;
+      });
+
+  Future<void> _refreshCampus() async {
+    if (!autoDetectCampus) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final lastCheck = preferences!.getInt(KEY_LAST_CAMPUS_CHECK);
+    if (lastCheck != null &&
+        now >= lastCheck &&
+        now - lastCheck < const Duration(minutes: 20).inMilliseconds) {
+      return;
+    }
+
+    // Invalidate the old result before recording the attempt. A failed or
+    // interrupted fix must not extend the previous campus for another 20 min.
+    if (detectedCampus != null) {
+      await preferences!.remove(KEY_DETECTED_CAMPUS);
+      notifyListeners();
+    }
+    await preferences!.setInt(KEY_LAST_CAMPUS_CHECK, now);
+    if (!autoDetectCampus) return;
+    final result = await CampusLocation.detect();
+    if (!autoDetectCampus || result == null) return;
+    await preferences!.setString(KEY_DETECTED_CAMPUS, result.toString());
     notifyListeners();
   }
 

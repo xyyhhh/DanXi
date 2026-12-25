@@ -72,10 +72,10 @@
 	<string>为向系统日历中添加课程表和考试日程</string>
 	<key>NSCameraUsageDescription</key>
 	<string>为上传图片至茶楼</string>
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string></string>
+	<key>NSLocationDefaultAccuracyReduced</key>
+	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>为平安复旦打卡提供位置信息</string>
+	<string>使用大致位置在本机识别当前校区，方便查询校车班次。不会保存或上传坐标。</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>为上传图片至茶楼</string>
 	<key>UIApplicationSceneManifest</key>

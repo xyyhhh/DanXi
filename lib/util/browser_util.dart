@@ -66,6 +66,8 @@ class BrowserUtil {
           ),
           webViewSettings: InAppWebViewSettings(
             sharedCookiesEnabled: true,
+            // Campus location access must not extend to embedded websites.
+            geolocationEnabled: false,
             javaScriptEnabled: true,
             useOnDownloadStart: true,
             incognito: true,
@@ -176,18 +178,6 @@ class BrowserUtil {
 }
 
 class CustomInAppBrowser extends InAppBrowser {
-  @override
-  Future<GeolocationPermissionShowPromptResponse>
-      androidOnGeolocationPermissionsShowPrompt(String origin) {
-    if (origin == '''https://zlapp.fudan.edu.cn/''') {
-      return Future.value(GeolocationPermissionShowPromptResponse(
-          origin: origin, allow: true, retain: true));
-    }
-    // Only give geolocation permission on PAFD site
-    return Future.value(GeolocationPermissionShowPromptResponse(
-        origin: origin, allow: false, retain: false));
-  }
-
   // Prompts the user with a In-App Review UI, when certain conditions are met.
   Future<void> requestStoreReviewWhenAppropriate() async {
     final InAppReview inAppReview = InAppReview.instance;
