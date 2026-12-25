@@ -34,17 +34,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_layout_grid/flutter_layout_grid.dart';
 import 'package:flutter_platform_widgets/flutter_platform_widgets.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
 
 /// A list page showing campus bus schedule.
 class BusPage extends StatefulWidget {
   final Map<String, dynamic>? arguments;
-  final FudanBusRepository? repository;
 
   @override
   BusPageState createState() => BusPageState();
 
-  const BusPage({super.key, this.arguments, this.repository});
+  const BusPage({super.key, this.arguments});
 }
 
 class BusPageState extends State<BusPage> {
@@ -57,11 +55,10 @@ class BusPageState extends State<BusPage> {
   int? _holidaySliding;
 
   /// Start location.
-  Campus? _startSelectItem = Campus.HANDAN_CAMPUS;
+  Campus? _startSelectItem = Campus.NONE;
 
   /// End location.
-  Campus? _endSelectItem;
-  bool _routeEdited = false;
+  Campus? _endSelectItem = Campus.NONE;
 
   /// By default, only buses after DateTime.now() is displayed.
   /// Set this to true to display all buses.
@@ -117,44 +114,40 @@ class BusPageState extends State<BusPage> {
   @override
   void initState() {
     super.initState();
-    final repository = widget.repository ?? FudanBusRepository.getInstance();
     if (widget.arguments!['dataIsHoliday']) {
-      _busListWeekday = LazyFuture.pack(repository.loadBusList(holiday: false));
+      _busListWeekday = LazyFuture.pack(FudanBusRepository.getInstance()
+          .loadBusList(holiday: false));
       _busListHolidayLoaded = widget.arguments!['busList'];
       _holidaySliding = 1;
     } else {
-      _busListHoliday = LazyFuture.pack(repository.loadBusList(holiday: true));
+      _busListHoliday = LazyFuture.pack(FudanBusRepository.getInstance()
+          .loadBusList(holiday: true));
       _busListWeekdayLoaded = widget.arguments!['busList'];
       _holidaySliding = 0;
     }
-  }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    // A location fix may arrive after the user has chosen a route.
-    if (!_routeEdited) {
-      _endSelectItem = context.watch<SettingsProvider>().campus;
-    }
+    // Default to HanDan
+    _startSelectItem = Campus.HANDAN_CAMPUS;
+    _onStartLocationChanged(_startSelectItem);
+
+    _endSelectItem = SettingsProvider.getInstance().campus;
+    _onEndLocationChanged(_endSelectItem);
   }
 
   void _onStartLocationChanged(Campus? e) {
     setState(() {
-      _routeEdited = true;
       _startSelectItem = e;
     });
   }
 
   void _onEndLocationChanged(Campus? e) {
     setState(() {
-      _routeEdited = true;
       _endSelectItem = e;
     });
   }
 
   void _onLocationSwapped() {
     setState(() {
-      _routeEdited = true;
       final temp = _startSelectItem;
       _startSelectItem = _endSelectItem;
       _endSelectItem = temp;

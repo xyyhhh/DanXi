@@ -34,7 +34,7 @@
   "are_you_sure_pin_unpin": "確定置頂／取消置頂？",
   "authors": "開發者",
   "auto_detect_campus": "自動辨識校區",
-  "auto_detect_campus_description": "開啟應用程式時，根據大致位置在本機判斷校區，每 20 分鐘最多一次。手動選擇校區會關閉此功能。",
+  "auto_detect_campus_description": "透過定位辨識校區。手動選擇後自動關閉。",
   "campus_location_permission_denied": "請在系統設定中允許存取大致位置，以便辨識校區。",
   "campus_detection_failed": "暫時無法辨識校區，已使用手動選擇的校區。",
   "background_image": "背景圖片",

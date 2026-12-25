@@ -7,7 +7,8 @@
 */
 
 CFBundleDisplayName = "DanXi";
-NSLocationWhenInUseUsageDescription = "学内バスの時刻表を表示するため、おおよその位置情報から端末上でキャンパスを判定します。座標は保存も送信もしません。";
+NSLocationWhenInUseUsageDescription = "おおよその位置情報から現在のキャンパスを判定します。";
+NSLocationAlwaysUsageDescription = "おおよその位置情報から現在のキャンパスを判定します。";
 NSPhotoLibraryUsageDescription = "To upload images to Forum";
 NSCameraUsageDescription = "To upload images to Forum";
 NSCalendarsUsageDescription = "To save events to your calendar";

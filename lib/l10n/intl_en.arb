@@ -35,7 +35,7 @@
   "author_descriptor": "Passionate developers\nfrom A.I. & C.S. & Economics & Physics\nat Fudan University",
   "authors": "Developers",
   "auto_detect_campus": "Detect campus automatically",
-  "auto_detect_campus_description": "When you open the app, use approximate location on this device at most once every 20 minutes. Choosing a campus manually turns this off.",
+  "auto_detect_campus_description": "Use your location to detect your campus. Selecting a campus manually turns this off.",
   "campus_location_permission_denied": "Allow approximate location in system settings to detect your campus.",
   "campus_detection_failed": "Couldn’t identify your campus. Using your manual selection.",
   "background_image": "Background Image",

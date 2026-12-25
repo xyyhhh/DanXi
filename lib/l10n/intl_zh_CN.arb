@@ -34,7 +34,7 @@
   "are_you_sure_pin_unpin": "确定置顶/取消置顶？",
   "authors": "开发者",
   "auto_detect_campus": "自动识别校区",
-  "auto_detect_campus_description": "打开应用时，根据大致位置在本机判断校区，每 20 分钟最多一次。手动选择校区会关闭此功能。",
+  "auto_detect_campus_description": "通过定位识别校区。手动选择后自动关闭。",
   "campus_location_permission_denied": "请在系统设置中允许访问大致位置，以便识别校区。",
   "campus_detection_failed": "暂时无法识别校区，已使用手动选择的校区。",
   "background_image": "背景图片",

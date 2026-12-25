@@ -24,7 +24,7 @@ class CampusLocation {
   // Approximate WGS84 reference points (latitude, longitude).
   // © OpenStreetMap contributors, https://www.openstreetmap.org/copyright
   static const _centers = {
-    Campus.HANDAN_CAMPUS: (31.3020, 121.5008),
+    Campus.HANDAN_CAMPUS: (31.299526, 121.4991664), // Chairman Mao statue
     Campus.FENGLIN_CAMPUS: (31.1979, 121.4452),
     Campus.JIANGWAN_CAMPUS: (31.3387, 121.5021),
     Campus.ZHANGJIANG_CAMPUS: (31.1912, 121.5938),

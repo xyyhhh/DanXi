@@ -458,8 +458,16 @@ class SettingsProvider with ChangeNotifier {
   Campus? get detectedCampus =>
       autoDetectCampus ? _readCampus(KEY_DETECTED_CAMPUS) : null;
 
-  Campus get campus =>
-      detectedCampus ?? _readCampus(KEY_PREFERRED_CAMPUS) ?? Campus.HANDAN_CAMPUS;
+  Campus get campus {
+    final current = detectedCampus ?? _readCampus(KEY_PREFERRED_CAMPUS);
+    if (current != null) return current;
+    if (preferences!.containsKey(KEY_PREFERRED_CAMPUS)) {
+      // Repair the saved preference without turning off automatic detection.
+      preferences!
+          .setString(KEY_PREFERRED_CAMPUS, Campus.HANDAN_CAMPUS.toString());
+    }
+    return Campus.HANDAN_CAMPUS;
+  }
 
   set campus(Campus campus) {
     if (autoDetectCampus) preferences!.setBool(KEY_AUTO_DETECT_CAMPUS, false);
